@@ -29,7 +29,7 @@ add_compile_options(-fexceptions)  # Interop with C++ exceptions
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     add_compile_options(-O0)  # Better debugging experience
 endif()
-add_compile_options(-Werror)  # Fail on any warning
+# -Werror is added per-target below to avoid breaking vendored code
 
 # Global includes
 # Allows #include <dcimgui/dcimgui.h> instead of just #include <dcimgui.h>
@@ -42,10 +42,13 @@ include_directories("${LIB_DIR}" "${VENDOR_DIR}")
 file(GLOB_RECURSE sources "${SRC_DIR}/*.c" "${SRC_DIR}/*.h")
 
 # Main executable
-add_executable(memsed "${sources}")
+add_executable(memsed "${sources}"
+        src/process/SyscallProxy.c
+        src/process/SyscallProxy.h)
 
 # Compiler flags
 target_compile_options(memsed PRIVATE -std=gnu2x)  # Standard
+target_compile_options(memsed PRIVATE -Werror)  # Fail on any warning
 target_compile_options(memsed PRIVATE -Wall -Wextra -Wstrict-prototypes -Wredundant-decls -Wundef)  # Warnings
 target_compile_options(memsed PRIVATE -fdata-sections -ffunction-sections -fno-math-errno)  # Optimizations
 

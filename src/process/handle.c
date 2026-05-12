@@ -1,8 +1,8 @@
 #include "handle.h"
+#include "SyscallProxy.h"
 
 #include <fcntl.h>
 
-// Linux: file handle to /proc/pid/mem
 struct ProcessHandle {
     ProcessPid pid;
     int32_t mem_fd;
@@ -11,11 +11,9 @@ struct ProcessHandle {
 ProcessHandle* process_handle_init(ProcessPid pid) {
     ProcessHandle* handle = malloc(sizeof(ProcessHandle));
     handle->pid = pid;
-    char path[31];
-    snprintf(path, sizeof(path), "/proc/%i/mem", pid);
-    handle->mem_fd = open(path, O_RDWR);
+    handle->mem_fd = open("/dev/charproxy", O_RDWR);
     if(handle->mem_fd < 0) {
-        perror(path);
+        perror("/dev/charproxy");
         free(handle);
         return NULL;
     }
@@ -27,21 +25,21 @@ bool process_handle_is_valid(ProcessHandle* handle) {
 }
 
 size_t process_handle_read(ProcessHandle* handle, MemoryAddress addr, void* buf, size_t size) {
-    ssize_t did_read = pread(handle->mem_fd, buf, size, addr);
-    if(did_read < 0) {
+    ssize_t ret = ProxyRead(handle->mem_fd, handle->pid, addr, buf, size);
+    if(ret < 0) {
         perror("Error reading process memory");
         return 0;
     }
-    return did_read;
+    return ret;
 }
 
 size_t process_handle_write(ProcessHandle* handle, MemoryAddress addr, void* buf, size_t size) {
-    ssize_t did_write = pwrite(handle->mem_fd, buf, size, addr);
-    if(did_write < 0) {
+    ssize_t ret = ProxyWrite(handle->mem_fd, handle->pid, addr, buf, size);
+    if(ret < 0) {
         perror("Error writing process memory");
         return 0;
     }
-    return did_write;
+    return ret;
 }
 
 void process_handle_free(ProcessHandle* handle) {

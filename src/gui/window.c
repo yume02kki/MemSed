@@ -1293,6 +1293,14 @@ void gui_window_draw(Gui* gui) {
             ImGuiWindowFlags_NoScrollWithMouse);
     ImGui_PopStyleVar();
 
+    // KERNELSPACE title
+    ImGui_SetWindowFontScale(2.0f);
+    ImVec2 title_size = ImGui_CalcTextSize("KERNELSPACE");
+    ImGui_SetCursorPosX((ImGui_GetWindowWidth() - title_size.x) / 2.0f);
+    ImGui_TextColored((ImVec4){1.0f, 0.4f, 0.6f, 1.0f}, "KERNELSPACE");
+    ImGui_SetWindowFontScale(1.0f);
+    ImGui_Spacing();
+
     if(ImGui_Shortcut(ImGuiMod_Ctrl | ImGuiKey_Q, ImGuiInputFlags_RouteGlobal) ||
        gui->requested_close) {
         if(memory_search_get_results(gui->memory_search)->batches_count > 0 ||
